@@ -1,0 +1,784 @@
+/* ==========================================================================
+   Petualangan 3D Damar Kurung Gresik
+   Design System Tokens & Responsive Layout
+   Palette: 3 Core Colors (Night Indigo, Paper Cream, Candle Amber) + 1 Accent (Terracotta)
+   ========================================================================== */
+
+:root {
+    --bg-canvas: #0E1624;
+    --bg-canvas-radial: radial-gradient(circle at 50% 42%, #1C2D47 0%, #0E1624 72%, #080E18 100%);
+    --surface-panel: rgba(21, 32, 51, 0.92);
+    --surface-solid: #152033;
+    --surface-elevated: #1E2E47;
+    --surface-hover: #273B59;
+
+    --text-primary: #FFF7E8;
+    --text-secondary: #D0C8BA;
+    --text-on-amber: #121A26;
+    --text-on-accent: #FFFFFF;
+
+    --accent-amber: #E89B3C;
+    --accent-amber-soft: rgba(232, 155, 60, 0.16);
+    --accent-crimson: #C03529;
+    --accent-crimson-hover: #D64134;
+    --border-subtle: rgba(232, 155, 60, 0.34);
+    --border-strong: #E89B3C;
+
+    --status-ok-bg: #1B5E3C;
+    --status-ok-border: #63C794;
+    --status-warn-bg: #6B2822;
+    --status-warn-border: #F29B92;
+
+    --shadow-panel: 0 12px 32px rgba(5, 10, 18, 0.55);
+    --radius-panel: 16px;
+    --radius-btn: 10px;
+    --radius-tag: 6px;
+
+    --font-display: 'Fredoka', 'Segoe UI', system-ui, sans-serif;
+    --font-body: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+}
+
+html[data-theme="dusk"] {
+    --bg-canvas: #2B3B59;
+    --bg-canvas-radial: radial-gradient(circle at 50% 35%, #E3A771 0%, #7C6A78 46%, #2B3B59 100%);
+    --surface-panel: rgba(250, 243, 230, 0.94);
+    --surface-solid: #FAF3E6;
+    --surface-elevated: #EFE3CE;
+    --surface-hover: #E5D4B7;
+
+    --text-primary: #1F1812;
+    --text-secondary: #52453A;
+    --text-on-amber: #1F1812;
+    --text-on-accent: #FFFFFF;
+
+    --accent-amber: #A6610C;
+    --accent-amber-soft: rgba(166, 97, 12, 0.14);
+    --accent-crimson: #B83227;
+    --accent-crimson-hover: #9E271E;
+    --border-subtle: rgba(166, 97, 12, 0.35);
+    --border-strong: #A6610C;
+
+    --status-ok-bg: #1D6340;
+    --status-ok-border: #1D6340;
+    --status-warn-bg: #9C2B23;
+    --status-warn-border: #9C2B23;
+
+    --shadow-panel: 0 10px 28px rgba(31, 24, 18, 0.22);
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-canvas);
+    background-image: var(--bg-canvas-radial);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+button, a[href], [role="tab"] {
+    cursor: pointer;
+    font-family: inherit;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+:focus-visible {
+    outline: 2.5px solid var(--border-strong);
+    outline-offset: 2px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Skip Link for Keyboard Users (R-32) */
+.skip-link {
+    position: fixed;
+    top: -100px;
+    left: 16px;
+    z-index: 100;
+    background: var(--accent-amber);
+    color: var(--text-on-amber);
+    padding: 10px 16px;
+    border-radius: var(--radius-btn);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.skip-link:focus {
+    top: 16px;
+}
+
+/* ==========================================================================
+   3D Stage
+   ========================================================================== */
+.stage {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+}
+
+#canvas-container {
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+}
+
+.stage-hint {
+    position: fixed;
+    bottom: 84px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    background: var(--surface-solid);
+    border: 1px solid var(--border-subtle);
+    padding: 5px 14px;
+    border-radius: var(--radius-tag);
+    pointer-events: none;
+    white-space: nowrap;
+    max-width: calc(100vw - 32px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ==========================================================================
+   Top Header HUD (Glass Surface #1 of 2 max)
+   ========================================================================== */
+.hud-header {
+    position: fixed;
+    top: 14px;
+    left: 16px;
+    right: 16px;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    background: var(--surface-panel);
+    backdrop-filter: blur(10px);
+    border: 1.5px solid var(--border-subtle);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-panel);
+}
+
+.brand-block {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.brand-mark {
+    color: var(--accent-crimson);
+    flex-shrink: 0;
+}
+
+.brand-text h1 {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    color: var(--text-primary);
+    line-height: 1.15;
+}
+
+.brand-sub {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.tool-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: var(--radius-btn);
+    border: 1.5px solid var(--border-subtle);
+    background: var(--surface-elevated);
+    color: var(--text-primary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+}
+
+.tool-btn:hover {
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
+}
+
+.tool-btn:active {
+    transform: translateY(1px);
+}
+
+.tool-btn.is-active {
+    background: var(--accent-amber-soft);
+    border-color: var(--border-strong);
+}
+
+/* ==========================================================================
+   Side Info & Quiz Drawer (Glass Surface #2 of 2 max)
+   ========================================================================== */
+.info-drawer {
+    position: fixed;
+    top: 90px;
+    right: 16px;
+    z-index: 15;
+    width: 332px;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 186px);
+    overflow-y: auto;
+    background: var(--surface-panel);
+    backdrop-filter: blur(10px);
+    border: 1.5px solid var(--border-subtle);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-panel);
+}
+
+/* Traditional Damar Kurung Tumpal Border Motif */
+.tumpal-trim {
+    height: 8px;
+    width: 100%;
+    background-image: linear-gradient(135deg, var(--accent-amber) 25%, transparent 25%),
+                      linear-gradient(225deg, var(--accent-amber) 25%, transparent 25%);
+    background-size: 16px 8px;
+    background-repeat: repeat-x;
+    opacity: 0.85;
+}
+
+.drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 14px 10px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    flex: 1;
+}
+
+.tab-btn {
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: var(--radius-btn);
+    border: 1.5px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.84rem;
+    font-weight: 700;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.tab-btn:hover {
+    background: var(--surface-elevated);
+    color: var(--text-primary);
+}
+
+.tab-btn.is-selected {
+    background: var(--surface-elevated);
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+}
+
+.close-drawer-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-btn);
+    border: 1.5px solid var(--border-subtle);
+    background: var(--surface-elevated);
+    color: var(--text-primary);
+}
+
+.drawer-body {
+    padding: 14px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.story-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.side-tag {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: var(--radius-tag);
+    background: var(--accent-amber);
+    color: var(--text-on-amber);
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+html[data-theme="dusk"] .side-tag {
+    color: #FFFFFF;
+}
+
+.story-category {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.story-title {
+    font-family: var(--font-display);
+    font-size: 1.32rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+.story-text {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+}
+
+.fact-box {
+    background: var(--surface-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-btn);
+    padding: 10px 12px;
+}
+
+.fact-heading {
+    font-family: var(--font-display);
+    font-size: 0.86rem;
+    color: var(--accent-amber);
+    margin-bottom: 4px;
+}
+
+.fact-text {
+    font-size: 0.82rem;
+    color: var(--text-primary);
+    line-height: 1.5;
+}
+
+.vocab-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.vocab-chip {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: var(--radius-tag);
+    background: var(--surface-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+}
+
+.story-actions, .quiz-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 2px;
+}
+
+.btn-primary, .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: var(--radius-btn);
+    font-size: 0.88rem;
+    font-weight: 700;
+    transition: background-color 0.18s ease, transform 0.15s ease, border-color 0.18s ease;
+}
+
+.btn-primary {
+    background: var(--accent-crimson);
+    color: var(--text-on-accent);
+    border: 1.5px solid transparent;
+}
+
+.btn-primary:hover {
+    background: var(--accent-crimson-hover);
+}
+
+.btn-primary:active, .btn-secondary:active {
+    transform: translateY(1px);
+}
+
+.btn-secondary {
+    background: var(--surface-elevated);
+    color: var(--text-primary);
+    border: 1.5px solid var(--border-subtle);
+}
+
+.btn-secondary:hover {
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
+}
+
+/* Quiz Specifics */
+.quiz-score-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.score-pill {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: var(--radius-tag);
+    background: var(--surface-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+}
+
+.score-value {
+    font-family: var(--font-display);
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--accent-amber);
+}
+
+.quiz-prompt-box {
+    background: var(--surface-elevated);
+    border: 1.5px solid var(--border-subtle);
+    border-radius: var(--radius-btn);
+    padding: 12px 14px;
+}
+
+.quiz-heading {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+}
+
+.quiz-clue {
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+.quiz-feedback {
+    min-height: 22px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* ==========================================================================
+   Bottom Cultural Side Navigation (Solid Surface, 44px+ Tap Targets)
+   ========================================================================== */
+.side-nav {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    background: var(--surface-solid);
+    border: 1.5px solid var(--border-subtle);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-panel);
+    max-width: calc(100vw - 24px);
+    overflow-x: auto;
+}
+
+.side-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-btn);
+    border: 1.5px solid transparent;
+    background: var(--surface-elevated);
+    color: var(--text-primary);
+    font-size: 0.86rem;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+}
+
+.side-btn:hover {
+    background: var(--surface-hover);
+    border-color: var(--border-subtle);
+}
+
+.side-btn:active {
+    transform: translateY(1px);
+}
+
+.side-btn.is-active {
+    background: var(--accent-amber);
+    color: var(--text-on-amber);
+    border-color: var(--accent-amber);
+    box-shadow: 0 0 16px rgba(232, 155, 60, 0.45);
+}
+
+html[data-theme="dusk"] .side-btn.is-active {
+    color: #FFFFFF;
+}
+
+.side-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: var(--radius-tag);
+    background: rgba(0, 0, 0, 0.22);
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+/* ==========================================================================
+   Toast & Status Overlays
+   ========================================================================== */
+.feedback-toast {
+    position: fixed;
+    top: 90px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 25;
+    padding: 10px 18px;
+    border-radius: var(--radius-btn);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    background: var(--status-ok-bg);
+    border: 1.5px solid var(--status-ok-border);
+    box-shadow: var(--shadow-panel);
+    text-align: center;
+    max-width: calc(100vw - 32px);
+}
+
+.feedback-toast.is-warn {
+    background: var(--status-warn-bg);
+    border-color: var(--status-warn-border);
+}
+
+.status-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: var(--bg-canvas);
+}
+
+.status-card {
+    width: 100%;
+    max-width: 380px;
+    background: var(--surface-solid);
+    border: 1.5px solid var(--border-subtle);
+    border-radius: var(--radius-panel);
+    padding: 24px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.lantern-loader {
+    width: 44px;
+    height: 54px;
+    border: 3px solid var(--accent-amber);
+    border-radius: 6px;
+    position: relative;
+    background: var(--accent-amber-soft);
+    animation: lanternPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes lanternPulse {
+    0%, 100% { opacity: 0.6; transform: scale(0.96); }
+    50% { opacity: 1; transform: scale(1.03); }
+}
+
+.status-title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    color: var(--text-primary);
+}
+
+.status-desc {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+}
+
+/* Mobile Drawer Trigger (Hidden on Desktop) */
+.drawer-fab {
+    display: none;
+    position: fixed;
+    right: 14px;
+    bottom: 84px;
+    z-index: 16;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-btn);
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface-solid);
+    color: var(--text-primary);
+    font-size: 0.84rem;
+    font-weight: 700;
+    box-shadow: var(--shadow-panel);
+}
+
+/* ==========================================================================
+   Responsive Breakpoints (R-03)
+   ========================================================================== */
+@media (max-width: 1024px) {
+    .tool-label {
+        display: none;
+    }
+
+    .tool-btn {
+        min-width: 44px;
+        padding: 0 10px;
+    }
+
+    .info-drawer {
+        width: 300px;
+    }
+}
+
+@media (max-width: 768px) {
+    .hud-header {
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        padding: 8px 10px;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .brand-text h1 {
+        font-size: 1rem;
+    }
+
+    .brand-sub {
+        display: none;
+    }
+
+    .toolbar {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .stage-hint {
+        display: none;
+    }
+
+    .drawer-fab {
+        display: inline-flex;
+    }
+
+    .close-drawer-btn {
+        display: inline-flex;
+    }
+
+    .info-drawer {
+        top: auto;
+        right: 10px;
+        left: 10px;
+        bottom: 76px;
+        width: auto;
+        max-width: none;
+        max-height: 62vh;
+        transform: translateY(16px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .info-drawer.is-open {
+        transform: translateY(0);
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .side-nav {
+        bottom: 10px;
+        left: 10px;
+        right: 10px;
+        transform: none;
+        max-width: none;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+        padding: 6px;
+    }
+
+    .side-btn {
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        padding: 6px 4px;
+        font-size: 0.72rem;
+    }
+
+    .side-num {
+        width: 18px;
+        height: 18px;
+        font-size: 0.68rem;
+    }
+
+    .side-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

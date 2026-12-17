@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="night">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Media pembelajaran 3D interaktif Damar Kurung khas Gresik untuk siswa SD. Jelajahi 4 sisi budaya Gresik, dengarkan cerita suara, dan mainkan kuis tebak budaya.">
+    <title>Petualangan 3D Damar Kurung Gresik</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="src/styles/main.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script type="module" src="src/js/app.js"></script>
+</head>
+<body>
+    <a class="skip-link" href="#sideNav">Lewati ke navigasi sisi budaya</a>
+
+    <!-- Loading Overlay (R-27) -->
+    <div class="status-overlay" id="loadingOverlay" role="status" aria-live="polite">
+        <div class="status-card">
+            <div class="lantern-loader" aria-hidden="true"></div>
+            <h2 class="status-title">Menyalakan Damar Kurung...</h2>
+            <p class="status-desc" id="loadingProgress">Memuat kanvas 3D dan 4 panel ilustrasi Gresik.</p>
+        </div>
+    </div>
+
+    <!-- Error Overlay (R-27) -->
+    <div class="status-overlay hidden" id="errorOverlay" role="alert">
+        <div class="status-card">
+            <h2 class="status-title">Gagal Memuat Tampilan 3D</h2>
+            <p class="status-desc" id="errorMessage">Perangkat atau peramban ini tidak mendukung WebGL.</p>
+            <button type="button" class="btn-primary" id="retryBtn">Coba Muat Ulang</button>
+        </div>
+    </div>
+
+    <!-- Top Header & Controls -->
+    <header class="hud-header">
+        <div class="brand-block">
+            <svg class="brand-mark" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <path d="M14 2L24 9H4L14 2Z" fill="currentColor" opacity="0.95"/>
+                <rect x="6" y="9" width="16" height="14" rx="1.5" stroke="currentColor" stroke-width="2" fill="none"/>
+                <circle cx="14" cy="16" r="3" fill="var(--accent-amber)"/>
+                <path d="M9 23V26M19 23V26" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <div class="brand-text">
+                <h1>Damar Kurung Gresik 3D</h1>
+                <p class="brand-sub">Media Belajar Budaya Jawa Timur</p>
+            </div>
+        </div>
+
+        <div class="toolbar" role="group" aria-label="Pengaturan lentera dan tampilan">
+            <button type="button" class="tool-btn is-active" id="lightBtn" aria-pressed="true" aria-label="Matikan atau nyalakan lampu lentera">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+                <span class="tool-label" id="lightText">Lampu Nyala</span>
+            </button>
+
+            <button type="button" class="tool-btn is-active" id="voiceBtn" aria-pressed="true" aria-label="Aktifkan atau matikan narasi suara">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                <span class="tool-label" id="voiceText">Suara Aktif</span>
+            </button>
+
+            <button type="button" class="tool-btn" id="rotateBtn" aria-pressed="false" aria-label="Putar lentera secara otomatis">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                <span class="tool-label" id="rotateText">Putar Otomatis</span>
+            </button>
+
+            <button type="button" class="tool-btn" id="themeBtn" aria-pressed="false" aria-label="Ganti suasana langit malam atau senja">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                <span class="tool-label" id="themeText">Malam</span>
+            </button>
+
+            <button type="button" class="tool-btn" id="motionBtn" aria-pressed="false" aria-label="Jeda atau jalankan gerak latar">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                <span class="tool-label" id="motionText">Gerak Aktif</span>
+            </button>
+
+            <button type="button" class="tool-btn" id="fullscreenBtn" aria-pressed="false" aria-label="Masuk atau keluar layar penuh">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                <span class="tool-label" id="fsText">Layar Penuh</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main 3D Stage -->
+    <main class="stage" id="stageMain">
+        <div id="canvas-container" aria-label="Model 3D lentera Damar Kurung Gresik yang bisa diputar dan diklik"></div>
+
+        <!-- Subtle keyboard & drag hint -->
+        <p class="stage-hint" id="stageHint">Geser layar untuk memutar lentera, atau klik salah satu sisi gambar. Tombol panah kiri/kanan dan angka 1 sampai 4 juga aktif.</p>
+
+        <!-- Live Feedback Toast -->
+        <div class="feedback-toast hidden" id="toastMsg" role="status" aria-live="polite"></div>
+    </main>
+
+    <!-- Mobile Drawer Trigger -->
+    <button type="button" class="drawer-fab" id="drawerToggleBtn" aria-expanded="false" aria-controls="infoDrawer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span id="drawerToggleLabel">Cerita &amp; Kuis</span>
+    </button>
+
+    <!-- Side Panel: Cultural Story & Interactive Quiz -->
+    <aside class="info-drawer" id="infoDrawer" aria-label="Panel cerita budaya dan kuis interaktif">
+        <div class="tumpal-trim" aria-hidden="true"></div>
+        <div class="drawer-header">
+            <div class="mode-tabs" role="tablist" aria-label="Pilih mode belajar">
+                <button type="button" class="tab-btn is-selected" id="tabStory" role="tab" aria-selected="true" aria-controls="panelStory">Cerita Budaya</button>
+                <button type="button" class="tab-btn" id="tabQuiz" role="tab" aria-selected="false" aria-controls="panelQuiz">Kuis Tebak</button>
+            </div>
+            <button type="button" class="close-drawer-btn" id="closeDrawerBtn" aria-label="Tutup panel cerita dan kuis">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+
+        <!-- Tab 1: Story Card -->
+        <section class="drawer-body" id="panelStory" role="tabpanel" aria-labelledby="tabStory">
+            <div class="story-meta">
+                <span class="side-tag" id="storyBadge">Sisi 1 dari 4</span>
+                <span class="story-category" id="storyCategory">Kuliner Tradisional</span>
+            </div>
+            <h2 class="story-title" id="storyTitle">Pesta Kue Pudak</h2>
+            <p class="story-text" id="storyDesc"></p>
+
+            <div class="fact-box">
+                <h3 class="fact-heading">Tahukah Kamu?</h3>
+                <p class="fact-text" id="storyFact"></p>
+            </div>
+
+            <div class="vocab-row" id="storyVocab"></div>
+
+            <div class="story-actions">
+                <button type="button" class="btn-secondary" id="speakStoryBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                    <span>Bacakan Cerita</span>
+                </button>
+                <button type="button" class="btn-primary" id="startQuizFromStoryBtn">Coba Kuis Tebak</button>
+            </div>
+        </section>
+
+        <!-- Tab 2: Quiz Panel -->
+        <section class="drawer-body hidden" id="panelQuiz" role="tabpanel" aria-labelledby="tabQuiz">
+            <div class="quiz-score-row">
+                <span class="score-pill" id="quizProgress">Belum mulai</span>
+                <span class="score-value" id="quizScore">Skor: 0 / 4</span>
+            </div>
+
+            <div class="quiz-prompt-box" id="quizPromptBox">
+                <h2 class="quiz-heading" id="quizHeading">Siap menebak 4 sisi budaya Gresik?</h2>
+                <p class="quiz-clue" id="quizPrompt">Tekan Mulai Kuis, lalu putar lentera dan klik sisi gambar yang cocok dengan petunjuk.</p>
+            </div>
+
+            <p class="quiz-feedback" id="quizFeedback" aria-live="polite"></p>
+
+            <div class="quiz-actions">
+                <button type="button" class="btn-primary" id="quizToggleBtn">Mulai Kuis</button>
+                <button type="button" class="btn-secondary hidden" id="quizHintBtn">Dengarkan Petunjuk</button>
+            </div>
+        </section>
+    </aside>
+
+    <!-- Bottom Cultural Side Navigation -->
+    <nav class="side-nav" id="sideNav" aria-label="Pilih sisi budaya Damar Kurung">
+        <button type="button" class="side-btn is-active" id="navBtn0" data-side="0" aria-current="true">
+            <span class="side-num" aria-hidden="true">1</span>
+            <span class="side-name">Pesta Pudak</span>
+        </button>
+        <button type="button" class="side-btn" id="navBtn1" data-side="1" aria-current="false">
+            <span class="side-num" aria-hidden="true">2</span>
+            <span class="side-name">Tari Siwalan</span>
+        </button>
+        <button type="button" class="side-btn" id="navBtn2" data-side="2" aria-current="false">
+            <span class="side-num" aria-hidden="true">3</span>
+            <span class="side-name">Pesta Bandeng</span>
+        </button>
+        <button type="button" class="side-btn" id="navBtn3" data-side="3" aria-current="false">
+            <span class="side-num" aria-hidden="true">4</span>
+            <span class="side-name">Damar Kurung</span>
+        </button>
+    </nav>
+</body>
+</html>

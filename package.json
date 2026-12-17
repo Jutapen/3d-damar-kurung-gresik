@@ -1,0 +1,18 @@
+{
+  "name": "3d-damar-kurung-gresik",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Media pembelajaran 3D interaktif Damar Kurung khas Gresik untuk siswa SD dengan kartu cerita budaya, narasi suara, dan kuis tebak gambar.",
+  "scripts": {
+    "dev": "npx serve . -l 5173"
+  },
+  "keywords": [
+    "damar-kurung",
+    "gresik",
+    "threejs",
+    "edukasi-sd",
+    "budaya-indonesia",
+    "3d-web"
+  ],
+  "license": "MIT"
+}
